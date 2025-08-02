@@ -57,7 +57,10 @@ class VoiceRecordingService {
       
       this.analyser.fftSize = 256;
       this.microphone.connect(this.analyser);
-      this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+      // Create Uint8Array with proper ArrayBuffer to avoid TypeScript errors
+      const bufferLength = this.analyser.frequencyBinCount;
+      const arrayBuffer = new ArrayBuffer(bufferLength);
+      this.dataArray = new Uint8Array(arrayBuffer);
 
       // Set up MediaRecorder
       this.mediaRecorder = new MediaRecorder(this.audioStream, {
@@ -121,7 +124,8 @@ class VoiceRecordingService {
   getAudioLevel(): number {
     if (!this.analyser || !this.dataArray) return 0;
 
-    this.analyser.getByteFrequencyData(this.dataArray);
+    // Cast to fix TypeScript error - Web Audio API expects Uint8Array<ArrayBuffer>
+    this.analyser.getByteFrequencyData(this.dataArray as any);
     
     // Calculate average audio level
     const sum = this.dataArray.reduce((acc, value) => acc + value, 0);
@@ -134,7 +138,8 @@ class VoiceRecordingService {
   getWaveformData(): number[] {
     if (!this.analyser || !this.dataArray) return Array(8).fill(0);
 
-    this.analyser.getByteFrequencyData(this.dataArray);
+    // Cast to fix TypeScript error - Web Audio API expects Uint8Array<ArrayBuffer>
+    this.analyser.getByteFrequencyData(this.dataArray as any);
     
     // Create simplified waveform (8 bars)
     const barCount = 8;

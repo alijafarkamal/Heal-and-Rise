@@ -29,7 +29,7 @@ export const fixMethod2 = (data: ArrayBufferLike) => {
 
 // ✅ METHOD 3: One-liner with ternary (Most common)
 export const fixMethod3 = (data: ArrayBufferLike) => {
-  const buffer = data instanceof ArrayBuffer ? data : data.slice(0) as ArrayBuffer;
+  const buffer = data instanceof ArrayBuffer ? data : (data as unknown as ArrayBuffer);
   return new Uint8Array(buffer);
 };
 
